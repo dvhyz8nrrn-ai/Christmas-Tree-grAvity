@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+	<title>Christmas tree</title>
+    <meta name = "viewport" content = "width=device-width, initial-scale = 1.0">
+</head>
+
+<body style="
+    background : black;
+    display:flex;
+    justify-content: center;
+    align-items: center;
+    height: 100svh;
+    margin: 0;
+">
+	<canvas id="screen" width="500" height="600"
+    style="
+        max-width: 100vw;
+        max-height: 100svh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+    "></canvas>
+    <script>
+        const canvas =
+document.getElementById("screen");
+        const ctx =
+    canvas.getContext("2d")
+        ctx.fillStyle = "lime";
+        ctx.font = "13px monospace";
+
+        let points = [];
+        for (let layer = 0; layer < 28; layer++) {
+
+            let radius = 10 + layer * 6;
+            let y = 100 + layer * 14;
+            for(let angle = 0; angle < 360; angle += 2000/ radius){
+                let rad = (angle + Math.random() * 2000 / radius)
+                        * Math.PI / 180;
+                points.push([radius, rad, y + Math.random() * 14 - 7])
+
+            }
+        }
+
+        //Snow particals
+        let snow = [];
+        for (let i = 0; i < 80; i ++){
+            snow.push([
+                Math.random()* canvas.width,
+                Math.random() * canvas.height,
+                0.3 + Math.random() * 1.2,
+                1 + Math.random() * 3
+            ]);
+        }
+
+        let rotation = 0;
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            //Draw snow
+            ctx.fillStyle = "rgba(240, 248, 255, 0.75)";
+            ctx.shadowColor = "#FFFFFF";
+            ctx.shadowBlur = 8;
+            for (let flake of snow) {
+                ctx.beginPath();
+                ctx.arc(flake[0], flake[1], flake[3],
+                        0, Math.PI * 2);
+                ctx.fill();
+                flake[1] += flake[2];
+                flake[0] += Math.sin(flake[1] * 0.02 + flake[3]) * 0.5;
+                if (flake[1] > canvas.height) {
+                    flake[1] = 0;
+                    flake[0] = Math.random() * 500;
+                }
+                if (flake[0] > canvas.width0) {
+                    falke[0] = 0;
+                }
+                if (flake[0] < 0){
+                    flake[0] = canvas.width;
+                }
+            }
+            ctx.shadowBlur = 0;
+            //tree
+            ctx.font = "13px monospace";
+            for (let point of points) {
+
+                let radius = point[0];
+                let rad = point[1] + rotation;
+                let y = point[2];
+
+                let x = radius * Math.cos(rad);
+                let z = radius * Math.sin(rad);
+
+                let brightness = (Math.sin(rad) + 1) / 2;
+                let green = 60 + brightness * 150;
+                ctx.fillStyle = `rgb(35, ${green}, 75)`;
+                ctx.fillText("@", 250 + x, y + z * 0.3);
+            }
+            //light
+            ctx.font = "23px Arial";
+            for (let i = 0; i <= 180; i++){
+                let t = i / 180;
+                let radius = 13 + t * 162;
+                let y = 100 + t * 378;
+                let rad = t * Math.PI * 10 + rotation;
+                let x = radius * Math.cos(rad)
+                let z = radius * Math.sin(rad)
+
+                let pulse = (Math.sin(rotation * 3 - t * 6) + 1) / 2;
+                let alpha = 0.45 + pulse * 0.45;
+                ctx.fillStyle = `rgba(255, 215, 128, ${alpha})`;
+                ctx.shadowColor = `rgba(255, 215, 128, ${alpha})`;
+                ctx.shadowBlur = 15 + pulse * 12;
+                ctx.fillText("*", 250 + x, y + z * 0.3);
+            }
+            ctx.shadowBlur = 0;
+
+            //red ornaments
+            ctx.font = "16px Arial";
+            let redPulse = (Math.sin(performance.now()/800) + 1)/2;
+            for (let i = 0; i < points.length; i += 18) {
+                let radius = points[i][0] + 3
+                let rad = points[i][1] + rotation;
+                let y = points[i][2];
+                let x = radius * Math.cos(rad);
+                let z = radius * Math.sin(rad);
+                if (z >= 0) {
+                    ctx.fillStyle = "#F05A60";
+                    ctx.shadowColor = "#FF354F";
+                    ctx.shadowBlur = 5 + redPulse * 12;
+                } else{
+                    ctx.fillStyle = "#783039";
+                    ctx.shadowColor = "#A83246";
+                    ctx.shadowBlur = 2 + redPulse * 4;
+                }
+                ctx.fillText("⏺", 250 + x, y + z * 0.3);
+                ctx.shadowBlur = 0
+            }
+
+            //star
+            ctx.font = "50px Arial";
+            ctx.fillStyle = "#FFE18A";
+            ctx.textAlign = "center";
+            ctx.shadowColor = "#FFD700";
+            ctx.shadowBlur = 27;
+            ctx.fillText("★", 250, 90);
+            ctx.shadowBlur = 0;
+            ctx.textAlign = "left";
+
+            rotation += 0.01;
+            requestAnimationFrame(draw);
+
+            //text
+            ctx.font = "42px Segoe Script";
+            ctx.fillStyle = "#FFF4CC";
+            ctx.textAlign = "center";
+            ctx.shadowColor = "#FFE066";
+            ctx.shadowBlur = 18;
+            ctx.fillText("Merry Christmas", 250, 590);
+            ctx.shadowBlur = 0;
+            ctx.textAlign = "left";
+        }
+        draw();
+    </script>
+
+</body>
+</html>
